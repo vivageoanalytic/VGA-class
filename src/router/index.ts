@@ -10,7 +10,11 @@ export const router = createRouter({
     { path: "/programs", component: () => import("../views/ProgramsPage.vue") },
     { path: "/mentors", component: () => import("../views/MentorsPage.vue") },
     { path: "/schedule", component: () => import("../views/SchedulePage.vue") },
-    { path: "/gallery", component: () => import("../views/GalleryPage.vue") },
+    {
+      path: "/about",
+      redirect: (to) => ({ path: "/", hash: to.hash || "#about" }),
+    },
+    { path: "/gallery", redirect: { path: "/", hash: "#gallery" } },
     {
       path: "/:pathMatch(.*)*",
       component: () => import("../views/NotFoundPage.vue"),
@@ -20,6 +24,13 @@ export const router = createRouter({
     if (saved) return saved;
     if (to.hash) {
       await nextTick();
+      if (to.path === "/" && ["#about", "#gallery"].includes(to.hash)) {
+        const section = document.getElementById(to.hash.slice(1));
+        if (!section) return { top: 0 };
+        const header = document.querySelector(".header-inner");
+        const padding = parseFloat(getComputedStyle(section).paddingTop);
+        return { el: section, top: (header?.clientHeight ?? 0) + 20 - padding };
+      }
       return { el: to.hash, top: 110 };
     }
     return { top: 0 };

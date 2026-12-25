@@ -40,7 +40,6 @@ import WhatsAppCTA from "../shared/WhatsAppCTA.vue";
               :height="brand.logo.height"
               loading="lazy" /></picture
         ></RouterLink>
-        <p>Belajar untuk memahami.</p>
       </div>
       <nav aria-label="Navigasi footer">
         <RouterLink v-for="item in navigation" :key="item.to" :to="item.to"
@@ -122,9 +121,6 @@ import WhatsAppCTA from "../shared/WhatsAppCTA.vue";
   width: auto;
   height: 96px;
   object-fit: contain;
-}
-.footer-brand p {
-  margin-top: 8px;
 }
 .footer-bottom nav {
   display: grid;

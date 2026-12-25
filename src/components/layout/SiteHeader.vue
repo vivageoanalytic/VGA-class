@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { Menu, X, ArrowUpRight } from "lucide-vue-next";
 import { brand, navigation } from "../../content/brand";
 const open = ref(false);
 const route = useRoute();
+const currentLink = computed(() =>
+  route.path === "/" && ["#about", "#gallery"].includes(route.hash)
+    ? "/#about"
+    : route.path,
+);
 watch(
   () => route.fullPath,
   () => {
@@ -32,7 +37,7 @@ watch(
           v-for="item in navigation"
           :key="item.to"
           :to="item.to"
-          :aria-current="route.path === item.to ? 'page' : undefined"
+          :aria-current="currentLink === item.to ? 'page' : undefined"
           >{{ item.label }}</RouterLink
         >
       </nav>
@@ -75,7 +80,8 @@ watch(
         v-for="item in navigation"
         :key="item.to"
         :to="item.to"
-        :aria-current="route.path === item.to ? 'page' : undefined"
+        :aria-current="currentLink === item.to ? 'page' : undefined"
+        @click="open = false"
         >{{ item.label }}<ArrowUpRight :size="16" aria-hidden="true"
       /></RouterLink>
       <span v-if="!brand.whatsappUrl" class="small"

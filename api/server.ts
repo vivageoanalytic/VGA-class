@@ -8,7 +8,7 @@ import { createCalendarNotifications } from "./calendarNotifications.js";
 import { securityHeaders } from "./securityHeaders.js";
 import { isSafePublicPath } from "./staticPolicy.js";
 import { safeSiteOrigin } from "../src/utils/urls.js";
-import { legacyAssetPaths } from "./assetPaths.js";
+import { getRedirectDestination } from "./assetPaths.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = here.includes(`${sep}dist-server${sep}`)
@@ -37,7 +37,7 @@ const types: Record<string, string> = {
   ".xml": "application/xml; charset=utf-8",
   ".pdf": "application/pdf",
 };
-const paths = ["/", "/programs", "/mentors", "/schedule", "/gallery"];
+const paths = ["/", "/programs", "/mentors", "/schedule"];
 const indexable =
   process.env.SITE_INDEXABLE === "true" &&
   process.env.VITE_SITE_INDEXABLE === "true" &&
@@ -59,9 +59,9 @@ const server = createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url || "/", "http://localhost");
-    const asset = legacyAssetPaths.get(url.pathname);
+    const asset = getRedirectDestination(url);
     if (asset && (req.method === "GET" || req.method === "HEAD")) {
-      res.writeHead(301, { Location: asset + url.search });
+      res.writeHead(301, { Location: asset });
       res.end();
       return;
     }

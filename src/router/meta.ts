@@ -20,9 +20,4 @@ export const pageMeta: Record<string, { title: string; description: string }> =
       description:
         "Lihat jadwal mingguan mentor VGA Class, Senin–Minggu 07.00–21.00 WIB. Konfirmasi jadwal melalui admin WhatsApp.",
     },
-    "/gallery": {
-      title: "Galeri Belajar — VGA Class",
-      description:
-        "Ruang dokumentasi kegiatan VGA Class. Konten demo ditandai jelas sampai foto resmi mendapat izin publikasi.",
-    },
   };

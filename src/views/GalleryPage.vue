@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Image } from "lucide-vue-next";
 import { visibleGallery } from "../content/gallery";
 import GalleryGrid from "../components/gallery/GalleryGrid.vue";
 const category = ref("Semua");
@@ -15,28 +14,16 @@ const filtered = computed(() =>
 );
 </script>
 <template>
-  <div class="container">
-    <header class="page-heading">
-      <span class="eyebrow"
-        ><RouterLink to="/">Home</RouterLink> / Gallery</span
-      >
-      <h1>SETIAP PROSES,<br />PUNYA CERITA.</h1>
-      <p>
-        Ruang dokumentasi perjalanan belajar bersama VGA Class. Sedikit
-        pertanyaan, banyak kemungkinan.
-      </p>
-    </header>
-    <div
-      v-if="!visibleGallery.length || visibleGallery.some((item) => item.demo)"
-      class="notice"
-    >
-      <Image :size="18" aria-hidden="true" />
-      <p>
-        <strong>Dokumentasi resmi sedang dipersiapkan.</strong> Visual berlabel
-        demo merupakan ilustrasi orisinal, bukan foto kelas atau fasilitas VGA
-        Class. Foto nyata hanya ditampilkan setelah mendapat izin publikasi.
-      </p>
-    </div>
+  <section
+    id="gallery"
+    class="container section section-border"
+    aria-labelledby="gallery-title"
+  >
+    <h2 id="gallery-title">Galeri</h2>
+    <p v-if="visibleGallery.some((item) => item.demo)" class="muted">
+      Gambar berlabel demo adalah ilustrasi. Foto kelas akan ditampilkan
+      setelah mendapat izin publikasi.
+    </p>
     <div class="gallery-toolbar">
       <div role="group" aria-label="Filter kategori galeri">
         <button
@@ -54,15 +41,20 @@ const filtered = computed(() =>
       >
     </div>
     <GalleryGrid :key="category" :items="filtered" />
-  </div>
+  </section>
 </template>
 <style scoped>
+#gallery-title {
+  font-size: clamp(36px, 4vw, 52px);
+  color: var(--color-brand);
+  margin-bottom: 12px;
+}
 .gallery-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-block: 36px 28px;
+  margin-block: 20px 24px;
 }
 .gallery-toolbar > div {
   display: flex;

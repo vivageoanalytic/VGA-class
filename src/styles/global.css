@@ -217,20 +217,8 @@ p {
 .notice svg {
   margin-top: 3px;
 }
-.page-heading {
-  padding-block: 64px 40px;
-}
-.page-heading h1 {
-  margin: 18px 0 20px;
-  color: var(--color-brand);
-  font-size: clamp(52px, 7vw, 88px);
-}
-.page-heading p {
-  color: var(--color-muted);
-  font-size: 16px;
-}
-.page-heading .eyebrow a:hover {
-  text-decoration: underline;
+.page-content {
+  padding-top: clamp(20px, 3vw, 40px);
 }
 .split-heading {
   display: flex;
@@ -321,9 +309,6 @@ p {
   }
   .section {
     padding-block: 48px;
-  }
-  .page-heading {
-    padding-block: 40px 28px;
   }
   .split-heading {
     gap: 20px;

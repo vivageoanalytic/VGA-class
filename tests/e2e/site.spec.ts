@@ -14,7 +14,6 @@ const routes = [
   "/programs",
   "/mentors",
   "/schedule",
-  "/gallery",
   "/halaman-tidak-ada",
 ];
 test("Vite menyediakan API JSON di origin yang sama", async ({ request }) => {
@@ -310,7 +309,7 @@ for (const width of [360, 390, 768, 1024, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of routes.slice(0, 5)) {
+    for (const route of routes.slice(0, -1)) {
       await page.goto(route);
       await expect(page.locator("h1")).toBeVisible();
       if (route === "/schedule")
@@ -340,7 +339,8 @@ test("Menu mobile, FAQ dan navigasi banner", async ({ page }) => {
   await expect(page).toHaveURL(/\/mentors$/);
   await expect(page.locator("#mobile-navigation")).toHaveCount(0);
   await page.goto("/");
-  await page.getByRole("button", { name: "Banner berikutnya" }).click();
+  await page.locator(".hero").focus();
+  await page.keyboard.press("ArrowRight");
   await expect(page.locator("h1")).toContainText("Ritmemu.");
   await page.locator("summary").first().click();
   await expect(page.locator("details").first()).toHaveAttribute("open", "");
@@ -350,7 +350,15 @@ test("Tabel paket mendukung klik dan keyboard; latihan khusus offline", async ({
   page,
 }) => {
   await page.goto("/programs");
-  const k2 = page.locator("#kalkulus-2");
+  const k1Tab = page.getByRole("radio", { name: "Kalkulus 1" });
+  const k2Tab = page.getByRole("radio", { name: "Kalkulus 2" });
+  await expect(k1Tab).toBeChecked();
+  await expect(page.locator("main table")).toHaveCount(1);
+  await expect(page.locator("main table")).toContainText("Rp100.000");
+  await page.getByText("Kalkulus 2", { exact: true }).click();
+  const k2 = page.getByRole("region", { name: "Kalkulus 2", exact: true });
+  await expect(k2.locator("table")).toContainText("Rp120.000");
+  await expect(page.locator("main table")).toHaveCount(1);
   await expect(
     k2.getByRole("heading", { name: "Pilih paket belajar" }),
   ).toBeVisible();
@@ -375,12 +383,25 @@ test("Tabel paket mendukung klik dan keyboard; latihan khusus offline", async ({
   );
   await expect(k2.locator("tbody tr")).toHaveCount(5);
   await expect(k2.locator("table")).not.toContainText("90 menit");
+  await k2Tab.press("ArrowLeft");
+  await expect(page.locator("main table")).toContainText("Rp400.000");
+  await page.goto("/programs#kalkulus-2");
+  await expect(k2Tab).toBeChecked();
+  await expect(k2.locator("table")).toContainText("Rp480.000");
 });
 
-test("Galeri: filter, lightbox, keyboard, dan pemulihan fokus", async ({
+test("About: profil VGA Class, filter galeri, lightbox, keyboard, dan pemulihan fokus", async ({
   page,
 }) => {
-  await page.goto("/gallery");
+  await page.goto("/");
+  await page.locator("header").getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/#about$/);
+  const intro = page.locator("#about .about-copy");
+  await expect(intro).toContainText("Tentang VGA Class");
+  await expect(intro).toBeInViewport({ ratio: 0.8 });
+  await intro.getByRole("link", { name: "Lihat galeri" }).click();
+  await expect(page).toHaveURL(/\/#gallery$/);
+  await expect(page.locator("#gallery-title")).toBeInViewport();
   await page
     .getByRole("button", { name: "Belajar online", exact: true })
     .click();
@@ -388,14 +409,31 @@ test("Galeri: filter, lightbox, keyboard, dan pemulihan fokus", async ({
   await page.getByRole("button", { name: "Semua", exact: true }).click();
   const image = page.locator(".gallery-item").first();
   await image.click();
-  await expect(page.locator("dialog")).toBeVisible();
+  const lightbox = page.locator("#gallery dialog");
+  await expect(lightbox).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("#lightbox-title")).toContainText(
     "Konsep terhubung",
   );
   await page.keyboard.press("Escape");
-  await expect(page.locator("dialog")).not.toBeVisible();
+  await expect(lightbox).not.toBeVisible();
   await expect(image).toBeFocused();
+  await page.goto("/gallery");
+  await expect(page).toHaveURL(/\/#gallery$/);
+  await expect(page.locator("#gallery-title")).toBeInViewport();
+  await expect(page.locator(".gallery-item").first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/mentors");
+  await page.getByRole("button", { name: "Buka menu", exact: true }).click();
+  await page
+    .locator("#mobile-navigation")
+    .getByRole("link", { name: "About" })
+    .click();
+  await expect(page.locator("#mobile-navigation")).toHaveCount(0);
+  await expect(intro).toBeInViewport({ ratio: 0.8 });
+  await page.goto("/about");
+  await expect(page).toHaveURL(/\/#about$/);
+  await expect(intro).toBeInViewport({ ratio: 0.8 });
 });
 
 test("Kalender: navigasi minggu, filter, overlap, partial/stale/error dan kosong sukses", async ({
@@ -488,8 +526,8 @@ test("API produksi tanpa secrets: unknown, read-only, SEO dan 404", async ({
   await expect(page.locator(".calendar-event")).toHaveCount(0);
 });
 
-test("Aksesibilitas dasar WCAG pada kelima halaman", async ({ page }) => {
-  for (const route of routes.slice(0, 5)) {
+test("Aksesibilitas dasar WCAG pada semua halaman", async ({ page }) => {
+  for (const route of routes.slice(0, -1)) {
     await page.goto(route);
     await expect(page.locator("h1")).toBeVisible();
     if (route === "/") await expect(page.locator("#faq")).toBeVisible();
@@ -508,16 +546,12 @@ test("Aksesibilitas dasar WCAG pada kelima halaman", async ({ page }) => {
   }
 });
 
-test("Reduced motion menonaktifkan autoplay, swipe tetap menavigasi banner", async ({
+test("Swipe tetap menavigasi banner dengan preferensi reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(
-    page.getByRole("button", {
-      name: "Animasi otomatis dinonaktifkan sesuai preferensi perangkat",
-    }),
-  ).toBeDisabled();
+  await expect(page.locator("h1")).toContainText("Pahami konsep.");
   const hero = page.locator(".hero");
   await hero.evaluate((element) => {
     const start = new Touch({

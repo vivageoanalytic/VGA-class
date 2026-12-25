@@ -36,6 +36,6 @@ export const navigation = [
   { to: "/programs", label: "Programs & Pricing" },
   { to: "/mentors", label: "Mentors" },
   { to: "/schedule", label: "Schedule" },
-  { to: "/gallery", label: "Gallery" },
+  { to: "/#about", label: "About" },
 ];
 import { safeSiteOrigin } from "../utils/urls";

@@ -4,11 +4,11 @@ import {
   ArrowDown,
   ArrowRight,
   Check,
-  Info,
   MousePointer2,
 } from "lucide-vue-next";
 import {
   packages,
+  sessionColumns as columns,
   type CourseId,
   type PackageId,
   type StudyMode,
@@ -28,12 +28,6 @@ const selected = ref<PackageId>("single");
 const currentPackage = computed(() =>
   packages.find((p) => p.id === selected.value)!,
 );
-const columns: { mode: StudyMode; duration: Duration; label: string }[] = [
-  { mode: "offline", duration: 90, label: "Offline · 90 menit" },
-  { mode: "offline", duration: 120, label: "Offline · 120 menit" },
-  { mode: "online", duration: 90, label: "Online · 90 menit" },
-  { mode: "online", duration: 120, label: "Online · 120 menit" },
-];
 function price(mode: StudyMode, duration: Duration, count: number) {
   return (
     selected.value === "routine" ? getRoutinePrice : getSingleSessionPrice
@@ -54,23 +48,14 @@ async function moveTab(event: KeyboardEvent, index: number) {
 }
 </script>
 <template>
-  <section :id="courseId" class="program-section section-border">
-    <div class="program-heading">
-      <span class="course-index display">{{ program.number }}</span>
-      <div>
-        <span class="eyebrow">{{ program.title }}</span>
-        <h2>{{ program.name }}</h2>
-        <p>{{ program.description }}</p>
-      </div>
-      <span class="course-symbol" aria-hidden="true">{{ program.symbol }}</span>
-    </div>
+  <section :aria-label="program.name">
     <div class="package-picker">
       <div class="package-picker-heading">
         <span class="package-picker-icon" aria-hidden="true"
           ><MousePointer2 :size="22"
         /></span>
         <div>
-          <h3>Pilih paket belajar</h3>
+          <h2>Pilih paket belajar</h2>
           <p :id="`${courseId}-package-help`">
             Pilih salah satu paket untuk melihat rincian harga dan fasilitasnya.
           </p>
@@ -140,7 +125,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
           <p>{{ currentPackage.detail }}</p>
         </div>
         <span class="badge badge-neutral"
-          >Harga ITS · {{ currentPackage.unit }}</span
+          >Harga · {{ currentPackage.unit }}</span
         >
       </div>
       <div
@@ -160,7 +145,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
             }},
             {{
               currentPackage.unit
-            }}. Tanda — berarti tidak ditawarkan.
+            }}.
           </caption>
           <thead>
             <tr>
@@ -218,9 +203,6 @@ async function moveTab(event: KeyboardEvent, index: number) {
               ? "untuk 8 pertemuan"
               : "untuk 4 pertemuan × 120 menit"
         }}.
-        <span v-if="selected !== 'practice'"
-          >Tanda <strong>—</strong> berarti kombinasi tidak ditawarkan.</span
-        >
       </p>
       <div class="package-detail">
         <div>
@@ -241,53 +223,9 @@ async function moveTab(event: KeyboardEvent, index: number) {
         </div>
       </div>
     </div>
-    <div class="program-note">
-      <Info :size="16" aria-hidden="true" />
-      <p>
-        Mahasiswa non-ITS: <strong>harga ITS +10%</strong>, dibulatkan ke
-        kelipatan Rp5.000 terdekat (half-up). Fasilitas bergantung pada lokasi
-        yang disepakati. Perekaman hanya dengan persetujuan peserta.
-      </p>
-    </div>
   </section>
 </template>
 <style scoped>
-.program-section {
-  padding-block: 48px;
-  scroll-margin-top: 28px;
-}
-.program-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 32px;
-}
-.course-index {
-  font-size: 60px;
-  line-height: 1;
-  color: var(--color-ornament);
-}
-.program-heading h2 {
-  font-size: 52px;
-  color: var(--color-brand);
-  margin: 10px 0 12px;
-}
-.program-heading p {
-  font-size: 16px;
-  max-width: 570px;
-  color: var(--color-muted);
-}
-.program-heading .eyebrow {
-  font-size: 14px;
-}
-.course-symbol {
-  margin-left: auto;
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 65px;
-  color: var(--color-ornament);
-  white-space: nowrap;
-}
 .package-picker {
   padding: 24px;
   border: 1px solid var(--color-line);
@@ -310,7 +248,7 @@ async function moveTab(event: KeyboardEvent, index: number) {
   color: var(--color-brand);
   border-radius: var(--radius);
 }
-.package-picker-heading h3 {
+.package-picker-heading h2 {
   font: 700 20px/1.35 var(--font-body);
   margin-bottom: 6px;
 }
@@ -531,23 +469,7 @@ tbody tr:last-child td {
   color: var(--color-ink);
   font-weight: 500;
 }
-.program-note {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-.program-note svg {
-  margin-top: 2px;
-}
-.program-note p {
-  max-width: none;
-}
 @media (max-width: 767px) {
-  .course-symbol {
-    display: none;
-  }
   .table-intro {
     align-items: flex-start;
     flex-direction: column;
@@ -582,25 +504,13 @@ tbody tr:last-child td {
   }
 }
 @media (max-width: 479px) {
-  .program-heading {
-    gap: 14px;
-  }
-  .course-index {
-    font-size: 42px;
-  }
-  .program-heading h2 {
-    font-size: 42px;
-  }
-  .program-heading .eyebrow {
-    font-size: 13px;
-  }
   .package-picker {
     padding: 16px;
   }
   .package-picker-heading {
     gap: 10px;
   }
-  .package-picker-heading h3 {
+  .package-picker-heading h2 {
     font-size: 18px;
   }
   .package-picker-heading p {

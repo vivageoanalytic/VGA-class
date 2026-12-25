@@ -1,5 +1,6 @@
 import {
   pricing,
+  sessionColumns,
   type CourseId,
   type StudyMode,
   type Duration,
@@ -65,6 +66,20 @@ export function getSingleSessionPrice(
     base * (100 - pricing.groupDiscounts[count - 1]!),
     100,
   );
+}
+
+export function getStartingPrice(course: CourseId) {
+  let lowest: { price: number; label: string; count: number } | null = null;
+  for (const { mode, duration, label } of sessionColumns) {
+    const capacity = pricing.capacities.single[mode];
+    for (let count = 1; count <= capacity; count++) {
+      const price = getSingleSessionPrice(course, mode, duration, count);
+      if (price !== null && (!lowest || price < lowest.price)) {
+        lowest = { price, label, count };
+      }
+    }
+  }
+  return lowest;
 }
 
 export function getRoutinePrice(

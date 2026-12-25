@@ -3,6 +3,13 @@ export type StudyMode = "offline" | "online";
 export type Duration = 90 | 120;
 export type PackageId = "single" | "routine" | "practice";
 
+export const sessionColumns = [
+  { mode: "offline", duration: 90, label: "Offline · 90 menit" },
+  { mode: "offline", duration: 120, label: "Offline · 120 menit" },
+  { mode: "online", duration: 90, label: "Online · 90 menit" },
+  { mode: "online", duration: 120, label: "Online · 120 menit" },
+] as const;
+
 export const pricing = {
   hourlyRates: { "kalkulus-1": 50_000, "kalkulus-2": 60_000 },
   onlinePercent: 85,

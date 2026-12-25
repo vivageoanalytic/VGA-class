@@ -8,14 +8,17 @@ import {
 } from "lucide-vue-next";
 import { programs } from "../content/programs";
 import { activeMentors } from "../content/mentors";
-import { visibleGallery } from "../content/gallery";
-import { formatPrice, getSingleSessionPrice } from "../utils/pricing";
+import { formatPrice, getStartingPrice } from "../utils/pricing";
 import HeroCarousel from "../components/home/HeroCarousel.vue";
 import SchedulePreview from "../components/home/SchedulePreview.vue";
 import SectionHeading from "../components/layout/SectionHeading.vue";
 import MentorCard from "../components/mentors/MentorCard.vue";
-import GalleryGrid from "../components/gallery/GalleryGrid.vue";
+import GallerySection from "./GalleryPage.vue";
 import FAQAccordion from "../components/shared/FAQAccordion.vue";
+const programCards = programs.map((program) => ({
+  ...program,
+  startingPrice: getStartingPrice(program.id),
+}));
 const advantages = [
   {
     icon: BookOpen,
@@ -71,31 +74,25 @@ const advantages = [
       />
       <div class="program-cards">
         <article
-          v-for="program in programs"
+          v-for="program in programCards"
           :key="program.id"
           class="program-card"
         >
-          <div class="program-card-top">
-            <span class="program-number">PROGRAM / {{ program.number }}</span
-            ><span class="program-symbol" aria-hidden="true">{{
-              program.symbol
-            }}</span>
-          </div>
           <h3>{{ program.name }}</h3>
-          <p>{{ program.description }}</p>
           <ul class="topic-tags">
             <li v-for="topic in program.topics" :key="topic">{{ topic }}</li>
           </ul>
           <div class="program-card-bottom">
-            <div>
-              <span>Contoh harga privat</span
-              ><strong
-                >{{
-                  formatPrice(
-                    getSingleSessionPrice(program.id, "offline", 120, 1),
-                  )
-                }}<small> / mahasiswa / sesi</small></strong
-              ><span>Offline · 120 menit · satuan · mahasiswa ITS</span>
+            <div v-if="program.startingPrice">
+              <span>Mulai dari</span>
+              <strong>
+                {{ formatPrice(program.startingPrice.price) }}
+                <small>/ mahasiswa / sesi</small>
+              </strong>
+              <span>
+                {{ program.startingPrice.label }} · Paket Satuan ·
+                {{ program.startingPrice.count }} mahasiswa ITS
+              </span>
             </div>
             <RouterLink
               :to="`/programs#${program.id}`"
@@ -137,20 +134,6 @@ const advantages = [
       />
     </div>
   </section>
-  <section class="gallery-preview section section-border">
-    <div class="container">
-      <SectionHeading
-        eyebrow="Catatan perjalanan"
-        title="SEBUAH PROSES. SEBUAH CERITA."
-        link="/gallery"
-        link-label="Jelajahi galeri"
-      /><GalleryGrid :items="visibleGallery.slice(0, 3)" />
-      <p v-if="visibleGallery.some((item) => item.demo)" class="gallery-note">
-        Ilustrasi demo orisinal. Dokumentasi kelas akan hadir setelah mendapat
-        izin publikasi.
-      </p>
-    </div>
-  </section>
   <section id="about" class="container section about-section section-border">
     <div class="about-art grid-pattern" aria-hidden="true">
       <span class="about-plus">+</span
@@ -176,11 +159,12 @@ const advantages = [
         Mahasiswa kampus lain juga dapat bergabung. Materi, lokasi, jadwal, dan
         penempatan mentor dibicarakan bersama admin.
       </p>
-      <RouterLink to="/programs" class="text-link"
-        >Temukan cara belajarmu<ArrowUpRight :size="16" aria-hidden="true"
+      <RouterLink to="/#gallery" class="text-link"
+        >Lihat galeri<ArrowUpRight :size="16" aria-hidden="true"
       /></RouterLink>
     </div>
   </section>
+  <GallerySection />
   <section id="faq" class="container section section-border faq-section">
     <div>
       <span class="eyebrow">Sebelum mulai</span>
@@ -245,32 +229,9 @@ const advantages = [
   background: var(--color-paper);
   padding: 30px 32px;
   border-top: 3px solid var(--color-brand);
-  position: relative;
-  overflow: hidden;
 }
 .program-card:last-child {
   background: var(--color-surface);
-}
-.program-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  height: 48px;
-}
-.program-number {
-  font-size: 14px;
-  letter-spacing: 0.13em;
-  color: var(--color-muted);
-}
-.program-symbol {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 80px;
-  color: var(--color-ornament);
-  position: absolute;
-  top: 17px;
-  right: 25px;
-  line-height: 1;
 }
 .program-card h3 {
   font-family: var(--font-heading);
@@ -278,19 +239,13 @@ const advantages = [
   font-size: 49px;
   text-transform: uppercase;
   font-weight: 600;
-  margin-bottom: 16px;
-}
-.program-card > p {
-  font-size: 15px;
-  color: var(--color-muted);
-  max-width: 385px;
 }
 .topic-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   padding: 0;
-  margin-block: 22px 28px;
+  margin-block: 14px 22px;
   list-style: none;
 }
 .topic-tags li {
@@ -366,14 +321,6 @@ const advantages = [
 }
 .home-mentors :deep(.mentor-index) {
   font-size: 65px;
-}
-.gallery-preview {
-  background: var(--color-warm);
-}
-.gallery-note {
-  font-size: 14px;
-  color: var(--color-muted);
-  margin-top: 25px;
 }
 .about-section {
   display: grid;
@@ -509,6 +456,9 @@ const advantages = [
   .about-section {
     grid-template-columns: 1fr;
   }
+  .about-copy {
+    grid-row: 1;
+  }
   .about-art {
     min-height: 370px;
   }
@@ -545,9 +495,6 @@ const advantages = [
   }
   .program-card {
     padding: 24px;
-  }
-  .program-symbol {
-    font-size: 65px;
   }
   .program-card h3 {
     font-size: 43px;

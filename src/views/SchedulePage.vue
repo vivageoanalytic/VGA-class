@@ -123,19 +123,8 @@ const earliest = addDays(thisWeek, -84),
   latest = addDays(thisWeek, 84);
 </script>
 <template>
-  <div class="container">
-    <header class="page-heading">
-      <span class="eyebrow"
-        ><RouterLink to="/">Home</RouterLink> / Schedule</span
-      >
-      <h1>TEMUKAN WAKTU.<br />LANJUTKAN LANGKAHMU.</h1>
-      <p>
-        Cek jadwal mengajar mentor VGA Class pada minggu pilihanmu. Gunakan
-        filter untuk melihat mentor tertentu. Jam kosong selama operasional
-        merupakan waktu yang dapat diajukan, tetapi jadwal dan penempatan mentor
-        baru resmi setelah konfirmasi admin melalui WhatsApp.
-      </p>
-    </header>
+  <div class="container page-content">
+    <h1 class="sr-only">Jadwal mentor</h1>
     <div v-if="brand.demo" class="notice demo-notice">
       <Info :size="18" aria-hidden="true" />
       <div>

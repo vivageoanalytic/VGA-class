@@ -47,7 +47,6 @@ export function isSafePublicPath(path: string): boolean {
       "/programs/index.html",
       "/mentors/index.html",
       "/schedule/index.html",
-      "/gallery/index.html",
     ].includes(path);
   if (extension === ".pdf")
     return /^\/cv\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.pdf$/.test(path);
