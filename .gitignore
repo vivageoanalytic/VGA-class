@@ -28,3 +28,7 @@ oauth-token*.json
 *.sqlite*
 *.dump
 src/assets/fonts/licensed/*.woff2
+
+# Keep working notes and internal documentation local.
+*.[mM][dD]
+!/README.md

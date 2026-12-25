@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import {
   getSingleSessionPrice,
   getRoutinePrice,
@@ -9,54 +8,95 @@ import {
 } from "../src/utils/pricing";
 import type { CourseId, Duration, StudyMode } from "../src/content/pricing";
 
-const prd = readFileSync(new URL("../PRD.md", import.meta.url), "utf8");
 const columns: [StudyMode, Duration][] = [
   ["offline", 90],
   ["offline", 120],
   ["online", 90],
   ["online", 120],
 ];
-const toNumber = (cell: string) =>
-  cell.includes("—") ? null : Number(cell.replace(/[^0-9]/g, ""));
 
-describe("Seluruh golden table dari PRD (122 sel termasuk unavailable)", () => {
-  for (const [course, title] of [
-    ["kalkulus-1", "Kalkulus 1"],
-    ["kalkulus-2", "Kalkulus 2"],
-  ] as const) {
-    for (const [name, engine] of [
-      ["Satuan", getSingleSessionPrice],
-      ["Rutin", getRoutinePrice],
-    ] as const) {
-      const block = prd
-        .split(`#### ${title} — Paket ${name}`)[1]!
-        .split("####")[0]!;
-      const rows = block
-        .split("\n")
-        .filter((line) => /^\| [1-7] \|/.test(line));
-      it(`${title} ${name} memiliki tujuh baris acuan`, () =>
-        expect(rows).toHaveLength(7));
-      rows.forEach((line, index) => {
-        const cells = line.split("|").slice(2, 6).map(toNumber);
-        columns.forEach(([mode, duration], column) => {
-          it(`${course}, ${name}, ${index + 1} orang, ${mode}, ${duration} menit`, () => {
-            expect(engine(course, mode, duration, index + 1)).toBe(
-              cells[column],
-            );
-          });
+// Harga acuan per mahasiswa dalam rupiah, mengikuti urutan kolom di atas.
+// Baris ke-n untuk n peserta. null berarti sesi tidak tersedia.
+const sessions = [
+  {
+    course: "kalkulus-1",
+    name: "Satuan",
+    rows: [
+      [75000, 100000, 65000, 85000],
+      [60000, 80000, 50000, 70000],
+      [55000, 75000, 50000, 65000],
+      [50000, 65000, 40000, 55000],
+      [40000, 55000, 35000, 45000],
+      [40000, 50000, 35000, 45000],
+      [null, null, 25000, 35000],
+    ],
+  },
+  {
+    course: "kalkulus-1",
+    name: "Rutin",
+    rows: [
+      [540000, 720000, 470000, 610000],
+      [430000, 575000, 360000, 505000],
+      [395000, 540000, 360000, 470000],
+      [360000, 470000, 290000, 395000],
+      [290000, 395000, 250000, 325000],
+      [null, null, 250000, 325000],
+      [null, null, 180000, 250000],
+    ],
+  },
+  {
+    course: "kalkulus-2",
+    name: "Satuan",
+    rows: [
+      [90000, 120000, 75000, 100000],
+      [70000, 95000, 60000, 80000],
+      [70000, 90000, 55000, 75000],
+      [60000, 80000, 50000, 65000],
+      [50000, 65000, 40000, 55000],
+      [45000, 60000, 40000, 50000],
+      [null, null, 30000, 40000],
+    ],
+  },
+  {
+    course: "kalkulus-2",
+    name: "Rutin",
+    rows: [
+      [650000, 865000, 540000, 720000],
+      [505000, 685000, 430000, 575000],
+      [505000, 650000, 395000, 540000],
+      [430000, 575000, 360000, 470000],
+      [360000, 470000, 290000, 395000],
+      [null, null, 290000, 360000],
+      [null, null, 215000, 290000],
+    ],
+  },
+] as const;
+
+// Harga paket latihan untuk Kalkulus 1 dan 2, berurutan.
+const practice = [
+  [400000, 480000],
+  [320000, 385000],
+  [300000, 360000],
+  [260000, 310000],
+  [220000, 265000],
+] as const;
+
+describe("Tabel harga acuan (122 sel termasuk sesi yang tidak tersedia)", () => {
+  for (const { course, name, rows } of sessions) {
+    const engine = name === "Satuan" ? getSingleSessionPrice : getRoutinePrice;
+    it(`${course} ${name} memiliki tujuh baris acuan`, () =>
+      expect(rows).toHaveLength(7));
+    rows.forEach((cells, index) => {
+      columns.forEach(([mode, duration], column) => {
+        it(`${course}, ${name}, ${index + 1} orang, ${mode}, ${duration} menit`, () => {
+          expect(engine(course, mode, duration, index + 1)).toBe(cells[column]);
         });
       });
-    }
+    });
   }
-  const practice = prd
-    .split("#### Paket Latihan Soal Mandiri")[1]!
-    .split("**Catatan")[0]!
-    .split("\n")
-    .filter((line) => /^\| [1-5] \|/.test(line));
   it("Latihan memiliki lima baris acuan", () =>
     expect(practice).toHaveLength(5));
-  practice.forEach((line, index) => {
-    const cells = line.split("|").slice(2, 4).map(toNumber);
+  practice.forEach((cells, index) => {
     (["kalkulus-1", "kalkulus-2"] as CourseId[]).forEach((course, column) => {
       it(`Latihan ${course}, ${index + 1} orang`, () =>
         expect(getPracticePrice(course, index + 1)).toBe(cells[column]));
