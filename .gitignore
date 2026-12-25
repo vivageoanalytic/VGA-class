@@ -7,6 +7,7 @@ dist-server/
 .env
 .env.*
 !.env.example
+.gemini/settings.json
 coverage/
 test-results/
 playwright-report/

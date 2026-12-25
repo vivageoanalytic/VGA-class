@@ -8,6 +8,7 @@ import { createCalendarNotifications } from "./calendarNotifications.js";
 import { securityHeaders } from "./securityHeaders.js";
 import { isSafePublicPath } from "./staticPolicy.js";
 import { safeSiteOrigin } from "../src/utils/urls.js";
+import { legacyAssetPaths } from "./assetPaths.js";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = here.includes(`${sep}dist-server${sep}`)
@@ -58,6 +59,12 @@ const server = createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url || "/", "http://localhost");
+    const asset = legacyAssetPaths.get(url.pathname);
+    if (asset && (req.method === "GET" || req.method === "HEAD")) {
+      res.writeHead(301, { Location: asset + url.search });
+      res.end();
+      return;
+    }
     if (await notifications(req, res)) return;
     if (url.pathname === "/api/public-schedule") {
       const forwarded =

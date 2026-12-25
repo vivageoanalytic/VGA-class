@@ -55,7 +55,22 @@ Lima halaman: `/`, `/programs`, `/mentors`, `/schedule`, `/gallery`, dengan fall
 | `src/styles/tokens.css`   | Semua token warna UI, font dan ukuran dasar                  |
 | `api/`                    | OAuth, agregasi kalender, sanitasi, cache dan server         |
 
-Logo resmi berasal dari `public/logo/VGA_CLASS.svg` dan `public/logo/VGA Class.png`. Header/footer menggunakan turunan WebP ringan, dengan fallback PNG; favicon memakai monogram vektor dari SVG tersebut. Jalankan `npm run assets:brand` untuk membuat ulang logo web, favicon SVG, ICO 16/32/48 px, PNG 16/32/48 px, dan apple-touch icon 180 px. Sumber logo yang diberikan pemilik tetap ada di direktori yang sama. `npm run assets` juga mempertahankan generator favicon resmi ini.
+Logo resmi berasal dari `public/logo/VGA_CLASS.svg` dan `public/logo/VGA Class.png`. Header/footer menggunakan turunan WebP ringan, dengan fallback PNG. Favicon merender monogram dari lapisan SVG yang terlihat agar bevel, gradasi emas dan bayangan asli tetap terbawa. Gambar tertanam memakai resolusi sumber penuh **1210 × 680**, PNG lossless tanpa pembatasan palet warna; layer vektor tersembunyi yang datar tidak dipakai. SVG sumber sendiri memakai gambar raster tertanam, sehingga hasil ini mempertahankan detail sumber dan bukan vektor murni yang dapat diperbesar tanpa batas. Referensi ikon HTML memakai cache `v=4`.
+
+Jalankan `npm run assets:brand` untuk membuat ulang logo web, favicon SVG, ICO/PNG 16/32/48 px, Apple Touch Icon 180 px dan ekspor PNG HD berikut. PNG profil berlatar marun dengan posisi logo yang aman untuk crop avatar lingkaran; file yang diunggah tetap persegi. PNG transparan memakai seluruh logo VGA CLASS dengan latar transparan. Ekspor HD berasal dari artwork asli, bukan pembesaran favicon kecil.
+
+| Aset                                                                         | Ukuran      | Kegunaan                              |
+| ---------------------------------------------------------------------------- | ----------- | ------------------------------------- |
+| [vga-class-profile-2048.png](public/logo/vga-class-profile-2048.png)         | 2048 × 2048 | Profil/logo lengkap VGA CLASS         |
+| [vga-class-profile-1080.png](public/logo/vga-class-profile-1080.png)         | 1080 × 1080 | Versi profil lebih ringan             |
+| [vga-monogram-profile-2048.png](public/logo/vga-monogram-profile-2048.png)   | 2048 × 2048 | Profil monogram besar seperti favicon |
+| [vga-class-transparent-2048.png](public/logo/vga-class-transparent-2048.png) | 2048 × 1695 | Logo PNG transparan untuk desain lain |
+
+Sumber logo pemilik tetap ada di direktori yang sama. `npm run assets` juga menjalankan generator aset resmi ini.
+
+Versi SVG lengkap bertulisan **VGA CLASS** dengan latar merah marun `#640000` tersedia di [VGA_CLASS_MAROON.svg](public/logo/VGA_CLASS_MAROON.svg). Versi ini mempertahankan artwork, resolusi dan layer asli dari `VGA_CLASS.svg`, lalu menambahkan latar di belakangnya tanpa resampling.
+
+Aset di `public/` dikelompokkan menurut fungsi: `icons/` berisi favicon SVG/ICO/PNG dan Apple Touch Icon; `seo/og.png` untuk preview tautan; `logo/` berisi logo asli, SVG berlatar marun dan PNG profil HD. Root `public/` tidak lagi berisi gambar lepas. Generator menulis langsung ke folder tersebut. HTML, metadata per route dan router memakai URL baru; URL lama seperti `/favicon.ico` dan `/og.png` dialihkan permanen ke lokasi baru pada Vite, Node dan Cloudflare.
 
 Harga yang tidak ditawarkan dikembalikan sebagai `null` dan ditampilkan `—`. Tes membaca tabel referensi langsung dari PRD dan membandingkan **seluruh 122 sel** dengan engine; angka tidak disalin menjadi rumus khusus komponen.
 
@@ -113,7 +128,7 @@ Whitelist mata kuliah: `kalkulus-1`/`kalkulus-2`; mode: `online`/`offline`. Webs
 
 API hanya mengeluarkan field publik yang dipilih. Judul asli, deskripsi, nama murid, kontak, attendees, lokasi, Google Meet, ID event/kalender, dan OAuth tidak dikirim ke pengunjung. Provider error tidak dicetak mentah.
 
-Cache browser dibagi antara beranda dan halaman jadwal, termasuk saat tab dimuat ulang. Backend juga menggabungkan request bersamaan dan memakai hasil yang sama untuk pengunjung lain. Mode awal `CALENDAR_CACHE_MODE=ttl` berlaku 5 menit. Mode `changes` membatalkan cache saat mentor menambah, mengubah atau menghapus acara melalui trigger Apps Script, dengan batas cadangan 6 jam. Halaman terbuka menerima pemberitahuan SSE. Panduan pemasangan: [docs/CALENDAR_CACHE.md](docs/CALENDAR_CACHE.md). Mode notifikasi membutuhkan backend HTTPS publik dan pemasangan trigger; belum diaktifkan pada akun Google.
+Cache browser dibagi antara beranda dan halaman jadwal, termasuk saat tab dimuat ulang. Backend juga menggabungkan request bersamaan dan memakai hasil yang sama untuk pengunjung lain. Development localhost memakai `CALENDAR_CACHE_MODE=ttl` selama 5 menit. Produksi Cloudflare memakai mode `changes`, yang membatalkan cache saat mentor menambah, mengubah atau menghapus acara melalui trigger Apps Script, dengan batas cadangan 6 jam. Halaman terbuka menerima pemberitahuan SSE. Empat trigger, callback Google dan pembaruan browser produksi telah diverifikasi pada 18 November 2026. Panduan pemasangan: [docs/CALENDAR_CACHE.md](docs/CALENDAR_CACHE.md).
 
 Jika refresh gagal, data cache bertanda `stale`; tanpa cache bertanda `error`; sumber belum terhubung `unconfigured`. Semuanya menghasilkan **status ketersediaan belum diketahui**. Mentor yang sukses tetap berfungsi. Tidak ada fallback otomatis dari API gagal menjadi demo. Jadwal kosong hanya dianggap bebas ketika sumber dan masa cache valid. Tombol Perbarui jadwal melewati cache browser, tetapi tetap memakai cache backend untuk menghemat panggilan Google.
 
@@ -121,7 +136,7 @@ Rate limit bawaan 60 request/menit/IP, timeout Google, cache terbatas, dan secur
 
 ## Build produksi dan hosting
 
-Untuk domain Cloudflare Pages yang sudah dipakai (`vga-class.pages.dev`), backend kalender memakai Pages Functions dan satu SQLite Durable Object agar cache dibagi antar-lokasi serta bertahan setelah isolate diganti. Pasang Worker privat dengan `npx wrangler login` lalu `npm run setup:calendar` **sebelum push source Pages**. Script tersebut mengunggah tiga secret server dari `.env` lewat stdin, tanpa mencetak nilainya; build/CI tidak menjalankannya. Petunjuk lengkap: [docs/CLOUDFLARE_PAGES.md](docs/CLOUDFLARE_PAGES.md). URL webhook tetap `https://vga-class.pages.dev/api/calendar-changed`. Source sudah tersedia; deployment akun pemilik dan callback Google nyata masih perlu diverifikasi.
+Untuk domain Cloudflare Pages yang sudah dipakai (`vga-class.pages.dev`), backend kalender memakai Pages Functions dan satu SQLite Durable Object agar cache dibagi antar-lokasi serta bertahan setelah isolate diganti. Pada pemasangan baru, pasang Worker privat dengan `npx wrangler login` lalu `npm run setup:calendar` **sebelum push source Pages**. Script tersebut mengunggah tiga secret server dari `.env` lewat stdin, tanpa mencetak nilainya; build/CI tidak menjalankannya. Produksi telah terhubung dan mode perubahan aktif. Petunjuk serta hasil verifikasi: [docs/CLOUDFLARE_PAGES.md](docs/CLOUDFLARE_PAGES.md). URL webhook tetap `https://vga-class.pages.dev/api/calendar-changed`.
 
 ```powershell
 npm ci

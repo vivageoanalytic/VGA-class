@@ -252,6 +252,18 @@ test("Semua route, metadata dan aset bekerja tanpa error browser", async ({
     await expect(page.locator("header.site-header")).toBeVisible();
     await expect(page.locator("footer.site-footer")).toBeAttached();
     await expect(page).toHaveTitle(/VGA Class/);
+    const iconLinks = page.locator(
+      'link[rel="icon"], link[rel="apple-touch-icon"]',
+    );
+    await expect(iconLinks).toHaveCount(5);
+    for (const icon of await iconLinks.all())
+      await expect(icon).toHaveAttribute("href", /^\/icons\//);
+    const ogImage = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    expect(new URL(ogImage!, "https://example.test").pathname).toBe(
+      "/seo/og.png",
+    );
     const contacts = page.locator('a[href*="wa.me"]');
     expect(await contacts.count()).toBeGreaterThan(0);
     expect(
@@ -609,12 +621,19 @@ test("Hardening produksi: headers, file internal, API 404, dan CSP tidak merusak
   page,
   request,
 }) => {
+  const oldFavicon = await request.get(
+    "http://127.0.0.1:3001/favicon.ico?v=4",
+    { maxRedirects: 0 },
+  );
+  expect(oldFavicon.status()).toBe(301);
+  expect(oldFavicon.headers().location).toBe("/icons/favicon.ico?v=4");
   for (const path of [
     "/schedule",
-    "/favicon.svg",
-    "/favicon.ico",
-    "/favicon-32x32.png",
-    "/apple-touch-icon.png",
+    "/icons/favicon.svg",
+    "/icons/favicon.ico",
+    "/icons/favicon-32x32.png",
+    "/icons/apple-touch-icon.png",
+    "/seo/og.png",
     "/api/unknown",
     "/.env",
     "/backup.zip",
@@ -636,16 +655,17 @@ test("Hardening produksi: headers, file internal, API 404, dan CSP tidak merusak
     } else if (
       ![
         "/schedule",
-        "/favicon.svg",
-        "/favicon.ico",
-        "/favicon-32x32.png",
-        "/apple-touch-icon.png",
+        "/icons/favicon.svg",
+        "/icons/favicon.ico",
+        "/icons/favicon-32x32.png",
+        "/icons/apple-touch-icon.png",
+        "/seo/og.png",
       ].includes(path)
     )
       expect(response.status()).toBe(404);
     else {
       expect(response.status()).toBe(200);
-      if (path === "/favicon.ico")
+      if (path === "/icons/favicon.ico")
         expect(response.headers()["content-type"]).toContain("image/x-icon");
     }
   }

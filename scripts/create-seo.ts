@@ -51,8 +51,8 @@ for (const [route, meta] of Object.entries({
   }
   if (validSite) {
     html = html.replace(
-      'content="/og.png"',
-      `content="${escape(site)}/og.png"`,
+      'content="/seo/og.png"',
+      `content="${escape(site)}/seo/og.png"`,
     );
     if (route !== "/404")
       html = html.replace(

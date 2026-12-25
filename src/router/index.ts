@@ -71,7 +71,7 @@ router.afterEach(async (to, from) => {
     ogUrl.content = brand.siteUrl + to.path;
     document
       .querySelector('meta[property="og:image"]')
-      ?.setAttribute("content", `${brand.siteUrl}/og.png`);
+      ?.setAttribute("content", `${brand.siteUrl}/seo/og.png`);
   }
   await nextTick();
   if (from.matched.length && to.path !== from.path)

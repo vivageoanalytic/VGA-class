@@ -2,9 +2,13 @@
 
 Website sudah memakai domain produksi **https://vga-class.pages.dev**. Backend Cloudflare sekarang tersedia di source: Pages Functions meneruskan tiga endpoint kalender ke satu SQLite Durable Object bernama `vga-calendar-v1`, pada Worker privat `vga-class-calendar`. Semua lokasi/pengunjung berbagi cache dan revisi yang sama. JSON serta deployment Apps Script tetap dipakai.
 
+**Status produksi — 18 November 2026:** empat trigger Google telah dipasang dengan `testDelivered: true`. Mode `changes` sudah di-deploy ke Worker. API produksi membaca Teo, Zaky, Dhanar dan Agus, dengan 20 sesi minggu 16–22 November. Uji webhook menghasilkan HTTP 202, SSE 200 dan invalidasi cache; browser produksi menerima revisi lalu mengambil jadwal baru secara otomatis, tanpa error browser. Worker version: `7d289c53-7106-4fa5-a104-a0104fec73bf`. Tidak ada event Google yang dibuat/diubah/dihapus selama pengujian ini.
+
 Pages membutuhkan Worker terpisah untuk mendefinisikan kelas Durable Object. Karena itu, **pasang Worker dahulu, kemudian push perubahan Pages**. [Binding Durable Objects pada Pages](https://developers.cloudflare.com/pages/functions/bindings/#durable-objects).
 
 ## 1. Siapkan Worker kalender dan secret
+
+Untuk pemasangan baru yang belum memiliki trigger, set `vars.CALENDAR_CACHE_MODE` pada konfigurasi Worker ke `ttl` dahulu. Repositori produksi sekarang memakai `changes` karena trigger dan callback sudah diverifikasi. `.env` development lokal tetap memakai `ttl`, sebab notifikasi Google menuju domain produksi.
 
 Di terminal VS Code, dari root proyek:
 
@@ -60,7 +64,7 @@ Hasil yang diharapkan adalah **JSON**, `demo: false`, `source: "apps-script"`, d
 
 Membuka `/api/calendar-changed` di browser menggunakan GET, sehingga respons yang benar adalah **405** dengan `Allow: POST`. Ini hanya pemeriksaan keberadaan route, bukan bukti autentikasi callback berhasil.
 
-Mode awal tetap **TTL 5 menit**, sehingga jadwal tetap diperbarui walaupun trigger Google belum dipasang. Cache publik, katalog mentor dan deduplikasi notifikasi disimpan di SQLite. Membuka halaman/berpindah lokasi tidak perlu membaca Google lagi selama lease berlaku. Restart/isolate eviction mempertahankan cache. Minggu sangat besar di atas 1 MB tetap disimpan di memori; setelah eviction minggu tersebut perlu dibaca ulang.
+Pada pemasangan awal gunakan **TTL 5 menit** sampai trigger Google diuji. Produksi yang sudah diverifikasi memakai `changes`, dengan fallback 6 jam. Cache publik, katalog mentor dan deduplikasi notifikasi disimpan di SQLite. Membuka halaman/berpindah lokasi tidak perlu membaca Google lagi selama lease berlaku. Restart/isolate eviction mempertahankan cache. Minggu sangat besar di atas 1 MB tetap disimpan di memori; setelah eviction minggu tersebut perlu dibaca ulang.
 
 ## 4. Pasang trigger Google
 
@@ -97,4 +101,4 @@ Mode perubahan memiliki fallback 6 jam bila notifikasi terlewat. Mode TTL dapat 
 
 `npm test` memeriksa kontrak JSON, cache, sanitasi dan autentikasi. `npm run test:cloudflare` membangun Worker secara dry-run lalu memakai workerd/SQLite lokal untuk memeriksa pembacaan bersama, eviction, invalidasi, deduplikasi, error stale dan SSE. Tidak memakai kalender atau akun Cloudflare produksi. `npm run build` memeriksa tipe Node/Vue/Cloudflare dan security gate artefak.
 
-Pemasangan Worker/secret/binding pada akun pemilik serta notifikasi trigger Google nyata masih perlu diverifikasi setelah pemilik menjalankan langkah di atas. `npm audit` terpisah tetap melaporkan advisori picomatch yang belum memiliki patch; check tersebut tidak dinonaktifkan.
+Pemasangan Worker/secret/binding, callback Google dan pembaruan otomatis browser produksi telah diverifikasi sebagaimana catatan status di atas. Uji live menggunakan notifikasi UUID tanpa mengubah acara mentor. `npm audit` terpisah tetap melaporkan advisori picomatch yang belum memiliki patch; check tersebut tidak dinonaktifkan.

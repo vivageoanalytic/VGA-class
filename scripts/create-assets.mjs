@@ -22,7 +22,7 @@ const colors = {
   ink: "#292824",
 };
 const c = colors;
-for (const path of ["banners", "mentors", "gallery"])
+for (const path of ["banners", "mentors", "gallery", "seo"])
   await mkdir(resolve(root, "public", path), { recursive: true });
 
 function graph(variant, mobile) {
@@ -91,7 +91,7 @@ await sharp(Buffer.from(graph(1, false)))
     },
   ])
   .png()
-  .toFile(resolve(root, "public/og.png"));
+  .toFile(resolve(root, "public/seo/og.png"));
 console.log(
   "Original demo assets created (SVG sources, PNG originals, WebP variants).",
 );
