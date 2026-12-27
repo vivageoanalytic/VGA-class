@@ -7,6 +7,10 @@ const demo =
 
 export const brand = {
   name: "VGA Class",
+  aboutPhoto: {
+    src: "",
+    alt: "",
+  },
   logo: {
     src: "/logo/vga-class-web.webp",
     fallback: "/logo/vga-class-web.png",

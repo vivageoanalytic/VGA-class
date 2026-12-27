@@ -1,11 +1,7 @@
 <script setup lang="ts">
-import {
-  ArrowUpRight,
-  BookOpen,
-  Users,
-  Monitor,
-  MoveUpRight,
-} from "lucide-vue-next";
+import { ref } from "vue";
+import { ArrowUpRight, BookOpen, Users, Monitor } from "lucide-vue-next";
+import { brand } from "../content/brand";
 import { programs } from "../content/programs";
 import { activeMentors } from "../content/mentors";
 import { formatPrice, getStartingPrice } from "../utils/pricing";
@@ -15,6 +11,7 @@ import SectionHeading from "../components/layout/SectionHeading.vue";
 import MentorCard from "../components/mentors/MentorCard.vue";
 import GallerySection from "./GalleryPage.vue";
 import FAQAccordion from "../components/shared/FAQAccordion.vue";
+const photoFailed = ref(false);
 const programCards = programs.map((program) => ({
   ...program,
   startingPrice: getStartingPrice(program.id),
@@ -135,14 +132,45 @@ const advantages = [
     </div>
   </section>
   <section id="about" class="container section about-section section-border">
-    <div class="about-art grid-pattern" aria-hidden="true">
-      <span class="about-plus">+</span
-      ><span class="about-equation"
-        >Curiosity<br /><i>×</i> Practice<br /><i>=</i> Progress.</span
-      ><span class="about-art-bottom"
-        >THE PROCESS IS THE POINT. <MoveUpRight :size="40" :stroke-width="1"
-      /></span>
-    </div>
+    <img
+      v-if="brand.aboutPhoto.src && !photoFailed"
+      class="about-photo"
+      :src="brand.aboutPhoto.src"
+      :alt="brand.aboutPhoto.alt"
+      width="1200"
+      height="1000"
+      loading="lazy"
+      @error="photoFailed = true"
+    />
+    <figure v-else class="about-quote">
+      <blockquote
+        cite="https://sites.math.rutgers.edu/~zeilberg/math436/polya.pdf#page=2"
+      >
+        <p>“Setiap soal yang kita pecahkan menyimpan <em>benih penemuan.</em>”</p>
+      </blockquote>
+      <svg
+        class="about-curve"
+        viewBox="0 0 560 160"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path class="tangent" d="M0 168 560 28" />
+        <path class="curve" d="M0 40 Q280 194 560 -44" />
+        <circle cx="320" cy="88" r="6" />
+      </svg>
+      <figcaption>
+        <strong>George Pólya</strong>
+        <a
+          href="https://sites.math.rutgers.edu/~zeilberg/math436/polya.pdf#page=2"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <cite lang="en">How to Solve It</cite>
+          <ArrowUpRight :size="15" aria-hidden="true" />
+          <span class="sr-only"> (PDF, buka tab baru)</span>
+        </a>
+      </figcaption>
+    </figure>
     <div class="about-copy">
       <span class="eyebrow">Tentang VGA Class</span>
       <h2>RUANG UNTUK<br />BERTANYA.<br /><span>BERANI PAHAM.</span></h2>
@@ -328,45 +356,71 @@ const advantages = [
   gap: 90px;
   align-items: center;
 }
-.about-art {
-  padding: 40px;
-  position: relative;
-  background-color: var(--color-warm);
-  min-height: 440px;
+.about-photo {
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  height: auto;
+  object-fit: cover;
+}
+.about-quote {
+  margin: 0;
+  background: var(--color-brand);
+  color: var(--color-paper);
+  container-type: inline-size;
+}
+.about-quote blockquote {
+  margin: 0;
+  padding: 8% 8% 0;
+}
+.about-quote p {
+  font: 400 clamp(27px, 7.5cqw, 48px) / 1.18 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.about-quote em {
+  color: #f5d69a;
+}
+.about-curve {
+  display: block;
+  width: 100%;
+  height: 27cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  background-image:
+    linear-gradient(to right, #ffffff12 1px, transparent 1px),
+    linear-gradient(#ffffff12 1px, transparent 1px);
+  background-size: 6.25cqw 6.25cqw;
+  background-position: center;
+  mask-image: linear-gradient(transparent, black 24%, black 88%, transparent);
+}
+.about-curve .tangent {
+  stroke: #f5d69a;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 6;
+}
+.about-curve circle {
+  fill: #f5d69a;
+  stroke: var(--color-brand);
+}
+.about-quote figcaption {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.about-plus {
-  position: absolute;
-  right: 25px;
-  top: 8px;
-  font-size: 70px;
-  color: var(--color-brand);
-  font-weight: 400;
-  line-height: 1;
-}
-.about-equation {
-  font-family: var(--font-heading);
-  font-size: clamp(48px, 5vw, 72px);
-  line-height: 1.15;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--color-brand);
-}
-.about-equation i {
-  font-style: normal;
-  color: var(--color-muted);
-  font-weight: 400;
-}
-.about-art-bottom {
-  margin-top: 38px;
-  display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  font-size: 13px;
-  letter-spacing: 0.11em;
-  color: var(--color-brand);
+  gap: 12px;
+  padding: 3% 8% 7%;
+}
+.about-quote a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f5d69a;
+}
+.about-quote a:hover {
+  text-decoration: underline;
+}
+.about-quote a:focus-visible {
+  outline-color: var(--color-paper);
 }
 .about-copy h2 {
   font-size: 56px;
@@ -432,10 +486,6 @@ const advantages = [
   .about-copy h2 {
     font-size: 44px;
   }
-  .about-art {
-    padding: 28px;
-    min-height: 400px;
-  }
   .program-card {
     padding: 26px;
   }
@@ -458,12 +508,6 @@ const advantages = [
   }
   .about-copy {
     grid-row: 1;
-  }
-  .about-art {
-    min-height: 370px;
-  }
-  .about-equation {
-    font-size: 62px;
   }
   .about-copy h2 {
     font-size: 52px;
@@ -512,11 +556,9 @@ const advantages = [
   .home-mentors > :nth-child(3) {
     display: none;
   }
-  .about-art {
-    min-height: 340px;
-  }
-  .about-equation {
-    font-size: 55px;
+  .about-quote figcaption {
+    font-size: 14px;
+    flex-wrap: wrap;
   }
 }
 </style>

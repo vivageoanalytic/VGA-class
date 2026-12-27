@@ -26,6 +26,8 @@ Buka alamat yang ditampilkan Vite. Jadwal demo aktif secara default saat pengemb
 
 Data program, tarif, mentor, galeri, dan FAQ ada di [src/content](src/content). Perhitungan harga ada di [src/utils/pricing.ts](src/utils/pricing.ts).
 
+Untuk mengganti kutipan di bagian About dengan foto, simpan foto di `public/about/kelas.webp` lalu isi `aboutPhoto` di [src/content/brand.ts](src/content/brand.ts) dengan `src: "/about/kelas.webp"` dan `alt` berisi deskripsi foto. Gunakan foto rasio 6:5, misalnya 1200 × 1000 piksel. Kosongkan `src` untuk menampilkan kutipan lagi.
+
 ## Pengujian dan build
 
 - `npm test` menjalankan tes unit dan komponen.
